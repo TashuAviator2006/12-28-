@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Soul Service</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+:root{
+  --bg:#0a0f1e; --panel:#0e1530; --accent:#14f195;
+  --pink:#ff2e88; --cyan:#00d4ff;
+  --text:#e9f0ff; --muted:#9bb0d3;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh;
+  display:flex; align-items:center; justify-content:center;
+  padding:20px;
+  background:radial-gradient(1200px 600px at 20% 10%,#081027,#050914),var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,Segoe UI,Arial;
+}
+.app{
+  width:100%; max-width:560px;
+  border-radius:16px; overflow:hidden;
+  background:linear-gradient(180deg,#0e1530,#0a0f1e);
+  border:1px solid rgba(0,212,255,.15);
+  box-shadow:0 20px 60px rgba(0,0,0,.6);
+}
+.header{
+  padding:18px;
+  border-bottom:1px solid rgba(0,212,255,.12);
+  background:
+    radial-gradient(600px 120px at 80% -10%,rgba(255,46,136,.18),transparent),
+    radial-gradient(600px 120px at 10% -10%,rgba(0,212,255,.18),transparent);
+}
+.title{
+  font-size:22px; font-weight:800;
+  color:#ff4ca2;
+  text-shadow:0 0 14px rgba(255,76,162,.6);
+}
+.grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px; padding:16px;
+}
+.card{
+  background:var(--panel);
+  border-radius:12px;
+  padding:14px;
+  border:1px solid rgba(20,241,149,.25);
+  box-shadow:0 0 16px rgba(20,241,149,.35);
+}
+.label{
+  font-size:11px; letter-spacing:.15em;
+  color:var(--muted); text-transform:uppercase;
+}
+.odd{
+  font-size:24px; font-weight:800;
+  color:var(--accent);
+  text-shadow:0 0 10px rgba(20,241,149,.6);
+}
+.row{
+  display:flex; justify-content:space-between;
+  margin-top:10px;
+}
+.time{
+  font-size:14px; font-weight:700;
+  color:#b9d6ff;
+}
+.controls{padding:16px}
+.btn{
+  width:100%; padding:14px;
+  border:none; border-radius:12px;
+  background:linear-gradient(180deg,#ff2e88,#ff5fa9);
+  color:#fff; font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  box-shadow:0 0 20px rgba(255,46,136,.5);
+  cursor:pointer;
+}
+.btn:disabled{opacity:.6}
+.footer{
+  display:flex; justify-content:space-between;
+  padding:12px 16px;
+  font-size:12px;
+  border-top:1px solid rgba(0,212,255,.12);
+  color:#8fa9d9;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <div class="header">
+    <div class="title">Soul Service</div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><div class="label">odd</div><div class="odd" id="odd1">x—</div><div class="row"><span>time</span><span class="time" id="time1">—</span></div></div>
+    <div class="card"><div class="label">odd</div><div class="odd" id="odd2">x—</div><div class="row"><span>time</span><span class="time" id="time2">—</span></div></div>
+    <div class="card"><div class="label">odd</div><div class="odd" id="odd3">x—</div><div class="row"><span>time</span><span class="time" id="time3">—</span></div></div>
+    <div class="card"><div class="label">odd</div><div class="odd" id="odd4">x—</div><div class="row"><span>time</span><span class="time" id="time4">—</span></div></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn" id="generateBtn">Generate</button>
+  </div>
+
+  <div class="footer">
+    <span>v1.7.1 • 2025/12/28</span>
+    <span id="status">Ready</span>
+  </div>
+</div>
+
+<script>
+/* ===== STABLE ENGINE – 2025/12/28 ===== */
+
+const btn = document.getElementById("generateBtn");
+const statusEl = document.getElementById("status");
+let lockUntil = 0;
+let animating = false;
+
+/* Daily deterministic seed */
+const daySeed = Number(new Date().toISOString().slice(0,10).replace(/-/g,""));
+let seed = daySeed;
+
+function rand(){
+  seed = (seed
